@@ -246,10 +246,26 @@ async fn get_player(
     Ok(Json(view_of(&mut player).await))
 }
 
+/// Accepts `true` or `false` in any letter case. Java Lavalink does, and
+/// Python clients such as wavelink send `True` and `False`.
+fn lenient_bool<'de, D>(deserializer: D) -> Result<bool, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let text = String::deserialize(deserializer)?;
+    match text.to_ascii_lowercase().as_str() {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        other => Err(serde::de::Error::custom(format!(
+            "expected true or false, got {other}"
+        ))),
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PatchQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_bool")]
     no_replace: bool,
 }
 

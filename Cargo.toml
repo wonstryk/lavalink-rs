@@ -1,0 +1,31 @@
+[package]
+name = "lavalink-rs"
+version = "0.1.0"
+edition = "2021"
+description = "A lightweight Rust port of the Lavalink v4 audio node"
+license = "MIT"
+
+[dependencies]
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws", "json", "query"] }
+base64 = "0.22"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+# Songbird does not enable any symphonia codecs itself, so the formats we
+# decode in-process are enabled here. Opus is provided by Songbird.
+symphonia = { version = "0.5", default-features = false, features = ["pcm", "adpcm", "aac", "isomp4", "mkv", "ogg", "vorbis", "mp3", "flac", "wav"] }
+reqwest = "0.12"
+serde_json = "1"
+serde_yaml = "0.9"
+songbird = { version = "0.6.1", default-features = false, features = ["driver", "rustls", "tungstenite"] }
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
